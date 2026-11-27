@@ -9,18 +9,28 @@ import { RentalMindPublicSite } from './components/RentalMindPublicSite';
 import { LandlordPlatform } from './components/LandlordPlatform';
 import { TenantPortal } from './components/TenantPortal';
 import { CaretakerApp } from './components/CaretakerApp';
+import { TicketVerificationView } from './components/TicketVerificationView';
 import { StakeholderValueHub } from './components/StakeholderValueHub';
 import { AuthModal } from './components/AuthModal';
 import { JoinPilotModal } from './components/JoinPilotModal';
 import { InvestorGateModal } from './components/InvestorGateModal';
 import { Footer } from './components/Footer';
-import { CaretakerProfile, MaintenanceTicket } from './types/rentalmind';
+import { CaretakerProfile, MaintenanceEvidencePhoto, MaintenanceTicket } from './types/rentalmind';
 import { CARETAKER_STAFF_REGISTRY, INITIAL_MAINTENANCE_TICKETS } from './data/mockData';
+import { buildTicketVerificationUrl, parseTicketVerificationFromUrl } from './utils/ticketQr';
 
 export default function App() {
   // Public front door is default; operational terminal is isolated
   const [activeTab, setActiveTab] = useState<string>('public');
   const [terminalSubTab, setTerminalSubTab] = useState<'landlord' | 'tenant' | 'caretaker'>('landlord');
+  const [verifiedTicketContext, setVerifiedTicketContext] = useState<{
+    ticketId: string;
+    snapshot: MaintenanceTicket | null;
+  } | null>(() => {
+    if (typeof window === 'undefined') return null;
+    const parsed = parseTicketVerificationFromUrl(window.location.search);
+    return parsed.ticketId ? { ticketId: parsed.ticketId, snapshot: parsed.snapshot } : null;
+  });
   
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isPilotModalOpen, setIsPilotModalOpen] = useState(false);
@@ -89,11 +99,71 @@ export default function App() {
     alert(`Repair request ${id} dispatched to Caretaker Juma Otieno (#CT-804) (Sample Data).`);
   };
 
+  const clearVerificationMode = () => {
+    setVerifiedTicketContext(null);
+    if (typeof window !== 'undefined' && window.location.search.includes('verifyTicket')) {
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+  };
+
+  const handlePreviewTenantVerification = (ticket: MaintenanceTicket) => {
+    setVerifiedTicketContext({ ticketId: ticket.id, snapshot: ticket });
+    if (typeof window !== 'undefined') {
+      const nextUrl = buildTicketVerificationUrl(ticket);
+      window.history.replaceState({}, '', nextUrl);
+    }
+    const el = document.getElementById('main-content');
+    el?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const handleAddTenantEvidence = (
+    ticketId: string,
+    payload: { note?: string; photo?: MaintenanceEvidencePhoto }
+  ) => {
+    const timestamp = new Date().toISOString().replace('T', ' ').substring(0, 16) + ' EAT';
+
+    setTickets((prev) => {
+      const exists = prev.some((t) => t.id === ticketId);
+      const baseList =
+        exists || !verifiedTicketContext?.snapshot
+          ? prev
+          : [verifiedTicketContext.snapshot, ...prev];
+
+      return baseList.map((t) => {
+        if (t.id !== ticketId) return t;
+        const nextFieldNotes = payload.note
+          ? [
+              ...t.fieldNotes,
+              {
+                id: `fn-tenant-${Date.now()}`,
+                timestamp,
+                staffBadge: 'TENANT (Tier A)',
+                note: payload.note,
+              },
+            ]
+          : t.fieldNotes;
+
+        const nextPhotos = payload.photo ? [...t.photos, payload.photo] : t.photos;
+
+        return {
+          ...t,
+          fieldNotes: nextFieldNotes,
+          photos: nextPhotos,
+        };
+      });
+    });
+  };
+
   const handleOpenTerminal = () => {
+    clearVerificationMode();
     setActiveTab('terminal');
     const el = document.getElementById('main-content');
     el?.scrollIntoView({ behavior: 'smooth' });
   };
+
+  const resolvedVerifiedTicket = verifiedTicketContext
+    ? tickets.find((t) => t.id === verifiedTicketContext.ticketId) || verifiedTicketContext.snapshot
+    : null;
 
   return (
     <div className="min-h-screen flex flex-col overflow-x-hidden bg-[#F6F2E8] text-[#1C1B16] selection:bg-[#E0C080]/30 selection:text-[#12201A]">
@@ -101,6 +171,7 @@ export default function App() {
       <Header
         activeTab={activeTab}
         setActiveTab={(tab) => {
+          clearVerificationMode();
           setActiveTab(tab);
           const el = document.getElementById('main-content');
           el?.scrollIntoView({ behavior: 'smooth' });
@@ -113,15 +184,50 @@ export default function App() {
       <main id="main-content" className="flex-1 max-w-[1120px] w-full mx-auto px-4 sm:px-6 py-10 lg:py-14 space-y-12">
         
         {/* ============================================================== */}
-        {/* PUBLIC FRONT DOOR (CANONICAL NARRATIVE AS SPECIFIED) */}
+        {/* TENANT QR TICKET VERIFICATION VIEW (MOBILE SCAN LANDING)       */}
         {/* ============================================================== */}
-        {activeTab === 'public' && (
-          <RentalMindPublicSite
-            onJoinPilot={() => setIsPilotModalOpen(true)}
-            onPartnerWithUs={() => setIsPilotModalOpen(true)}
-            onOpenTerminal={handleOpenTerminal}
-          />
-        )}
+        {verifiedTicketContext ? (
+          resolvedVerifiedTicket ? (
+            <TicketVerificationView
+              ticket={resolvedVerifiedTicket}
+              onAddTenantEvidence={handleAddTenantEvidence}
+              onExitVerification={() => {
+                clearVerificationMode();
+                setActiveTab('public');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            />
+          ) : (
+            <div className="max-w-lg mx-auto p-6 bg-[#FDFBF7] border border-[#D5CBB0] rounded-lg text-center space-y-4">
+              <h2 className="font-serif text-xl font-semibold text-[#1C1B16]">
+                Ticket Verification Record Unavailable
+              </h2>
+              <p className="text-xs text-[#55503F] leading-relaxed">
+                Could not load verification snapshot for ticket <span className="font-mono font-semibold">{verifiedTicketContext.ticketId}</span>. Ask the caretaker to regenerate the QR code.
+              </p>
+              <button
+                onClick={() => {
+                  clearVerificationMode();
+                  setActiveTab('public');
+                }}
+                className="px-4 py-2 bg-[#12201A] text-[#E0C080] text-xs font-semibold rounded"
+              >
+                ← Return to Public Site
+              </button>
+            </div>
+          )
+        ) : (
+          <>
+            {/* ============================================================== */}
+            {/* PUBLIC FRONT DOOR (CANONICAL NARRATIVE AS SPECIFIED) */}
+            {/* ============================================================== */}
+            {activeTab === 'public' && (
+              <RentalMindPublicSite
+                onJoinPilot={() => setIsPilotModalOpen(true)}
+                onPartnerWithUs={() => setIsPilotModalOpen(true)}
+                onOpenTerminal={handleOpenTerminal}
+              />
+            )}
 
         {/* ============================================================== */}
         {/* RESTRICTED OPERATIONAL VIEW: PILOT 01 TERMINAL */}
@@ -182,6 +288,9 @@ export default function App() {
               <CaretakerApp
                 initialCaretaker={activeCaretaker}
                 onOpenAuthModal={() => setIsAuthModalOpen(true)}
+                externalTickets={tickets}
+                onTicketsChange={setTickets}
+                onPreviewTenantVerification={handlePreviewTenantVerification}
               />
             )}
           </div>
@@ -211,6 +320,8 @@ export default function App() {
 
             <StakeholderValueHub />
           </div>
+        )}
+          </>
         )}
 
       </main>
@@ -249,6 +360,7 @@ export default function App() {
       {/* Footer */}
       <Footer
         onNavigate={(tab) => {
+          clearVerificationMode();
           if (tab === 'terminal') {
             handleOpenTerminal();
           } else {
@@ -256,7 +368,10 @@ export default function App() {
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }
         }}
-        onOpenInvestorGate={() => setIsInvestorGateOpen(true)}
+        onOpenInvestorGate={() => {
+          clearVerificationMode();
+          setIsInvestorGateOpen(true);
+        }}
       />
     </div>
   );

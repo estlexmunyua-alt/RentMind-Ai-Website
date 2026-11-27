@@ -70,7 +70,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onSelectTab, onOpenTer
             <div className="pt-4 border-t border-[#34483E]/70 flex items-center gap-4">
               <div className="w-20 h-14 shrink-0 rounded overflow-hidden border border-[#34483E] bg-[#1B2D25]">
                 <img 
-                  src="/src/assets/images/hero_nairobi_tenancy_1791095892268.jpg" 
+                  src="/images/hero-nairobi-tenancy.jpg" 
                   alt="Nairobi Kilimani and Roysambu residential architecture"
                   className="w-full h-full object-cover"
                   referrerPolicy="no-referrer"

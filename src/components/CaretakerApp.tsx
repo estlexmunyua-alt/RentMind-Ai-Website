@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import QRCode from 'qrcode';
 import { 
   CaretakerProfile, 
   MaintenanceTicket, 
@@ -10,15 +11,22 @@ import {
   CARETAKER_STAFF_REGISTRY, 
   INITIAL_MAINTENANCE_TICKETS 
 } from '../data/mockData';
+import { buildTicketVerificationUrl } from '../utils/ticketQr';
 
 interface CaretakerAppProps {
   initialCaretaker?: CaretakerProfile;
   onOpenAuthModal: () => void;
+  externalTickets?: MaintenanceTicket[];
+  onTicketsChange?: React.Dispatch<React.SetStateAction<MaintenanceTicket[]>>;
+  onPreviewTenantVerification?: (ticket: MaintenanceTicket) => void;
 }
 
 export const CaretakerApp: React.FC<CaretakerAppProps> = ({
   initialCaretaker,
   onOpenAuthModal,
+  externalTickets,
+  onTicketsChange,
+  onPreviewTenantVerification,
 }) => {
   // Active caretaker profile
   const [caretaker, setCaretaker] = useState<CaretakerProfile>(() => {
@@ -33,8 +41,8 @@ export const CaretakerApp: React.FC<CaretakerAppProps> = ({
     return initialCaretaker || CARETAKER_STAFF_REGISTRY[0];
   });
 
-  // Maintenance tickets state
-  const [tickets, setTickets] = useState<MaintenanceTicket[]>(() => {
+  // Maintenance tickets state (falls back to internal state if externalTickets not supplied)
+  const [localTickets, setLocalTickets] = useState<MaintenanceTicket[]>(() => {
     const saved = localStorage.getItem('rentalmind_maintenance_tickets');
     if (saved) {
       try {
@@ -46,10 +54,15 @@ export const CaretakerApp: React.FC<CaretakerAppProps> = ({
     return INITIAL_MAINTENANCE_TICKETS;
   });
 
-  // Save tickets on change
+  const tickets = externalTickets ?? localTickets;
+  const setTickets = onTicketsChange ?? setLocalTickets;
+
+  // Save tickets on change when managing local state independently
   useEffect(() => {
-    localStorage.setItem('rentalmind_maintenance_tickets', JSON.stringify(tickets));
-  }, [tickets]);
+    if (!externalTickets) {
+      localStorage.setItem('rentalmind_maintenance_tickets', JSON.stringify(localTickets));
+    }
+  }, [externalTickets, localTickets]);
 
   // Selected ticket and UI modes
   const [selectedTicketId, setSelectedTicketId] = useState<string>(tickets[0]?.id || '');
@@ -63,6 +76,12 @@ export const CaretakerApp: React.FC<CaretakerAppProps> = ({
   const [isCompletionModalOpen, setIsCompletionModalOpen] = useState(false);
   const [isVoucherModalOpen, setIsVoucherModalOpen] = useState(false);
   const [activeVoucherTicket, setActiveVoucherTicket] = useState<MaintenanceTicket | null>(null);
+
+  // Tenant QR Verification Modal State
+  const [qrModalTicket, setQrModalTicket] = useState<MaintenanceTicket | null>(null);
+  const [qrDataUrl, setQrDataUrl] = useState<string>('');
+  const [qrVerificationUrl, setQrVerificationUrl] = useState<string>('');
+  const [qrCopied, setQrCopied] = useState(false);
 
   // Field Note Drawer State
   const [newFieldNote, setNewFieldNote] = useState('');
@@ -263,6 +282,28 @@ export const CaretakerApp: React.FC<CaretakerAppProps> = ({
       return false;
     }
     return true;
+  };
+
+  // Generate scannable Tenant QR Code for ticket verification & Tier A evidence upload
+  const handleGenerateQrCode = async (ticket: MaintenanceTicket) => {
+    if (!verifyMandateGuard(ticket)) return;
+    const url = buildTicketVerificationUrl(ticket);
+    try {
+      const dataUrl = await QRCode.toDataURL(url, {
+        width: 280,
+        margin: 2,
+        color: {
+          dark: '#12201A',
+          light: '#FDFBF7',
+        },
+      });
+      setQrVerificationUrl(url);
+      setQrDataUrl(dataUrl);
+      setQrCopied(false);
+      setQrModalTicket(ticket);
+    } catch {
+      showAlert('error', 'Unable to generate QR verification code for this ticket.');
+    }
   };
 
   // Ticket Status Transitions
@@ -801,6 +842,14 @@ export const CaretakerApp: React.FC<CaretakerAppProps> = ({
                       📄 View Constitutional Clearance Voucher
                     </button>
                   )}
+
+                  <button
+                    disabled={!isSelectedTicketWithinMandate}
+                    onClick={() => handleGenerateQrCode(selectedTicket)}
+                    className="px-4 py-2 bg-[#FDFBF7] hover:bg-[#F6F2E8] text-[#12201A] border border-[#7C5A2A] font-semibold text-xs rounded disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  >
+                    📱 Generate QR Code
+                  </button>
                 </div>
               </div>
 
@@ -1615,6 +1664,103 @@ export const CaretakerApp: React.FC<CaretakerAppProps> = ({
                 className="px-4 py-2 bg-[#12201A] text-[#E0C080] font-semibold text-xs rounded hover:bg-[#1B2D25]"
               >
                 Close Profile
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ============================================================== */}
+      {/* TENANT QR VERIFICATION MODAL */}
+      {/* ============================================================== */}
+      {qrModalTicket && qrDataUrl && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
+          <div className="w-full max-w-md bg-[#F6F2E8] border border-[#D5CBB0] rounded-lg shadow-2xl overflow-hidden flex flex-col">
+            <div className="p-4 bg-[#12201A] text-[#F3EEDF] flex items-center justify-between border-b border-[#34483E]">
+              <div>
+                <div className="text-[10px] uppercase tracking-wider text-[#E0C080] font-mono">
+                  Tenant Phone Verification · QR Handshake
+                </div>
+                <h3 className="font-serif text-base font-semibold mt-0.5">
+                  {qrModalTicket.id} · {qrModalTicket.unitNumber}
+                </h3>
+              </div>
+              <button
+                onClick={() => setQrModalTicket(null)}
+                className="text-[#C5CBC0] hover:text-[#F3EEDF] text-lg"
+                aria-label="Close QR modal"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4 text-center">
+              <div className="inline-block p-3 bg-[#FDFBF7] border-2 border-[#7C5A2A] rounded-lg shadow-xs">
+                <img
+                  src={qrDataUrl}
+                  alt={`QR code to verify ticket ${qrModalTicket.id}`}
+                  className="w-56 h-56 mx-auto"
+                />
+              </div>
+
+              <div className="space-y-1 text-xs">
+                <p className="font-semibold text-[#1C1B16]">
+                  {qrModalTicket.propertyName} · {qrModalTicket.title}
+                </p>
+                <p className="text-[#55503F] leading-relaxed text-[11px]">
+                  Ask the tenant to scan this QR code with their phone camera to verify live ticket status ({qrModalTicket.status.replace('_', ' ').toUpperCase()}) or upload Tier A counter-evidence photos and statements.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(qrVerificationUrl);
+                      setQrCopied(true);
+                      setTimeout(() => setQrCopied(false), 3000);
+                    } catch {
+                      showAlert('warning', 'Copy failed. Use the Preview Tenant Scan button instead.');
+                    }
+                  }}
+                  className="px-3.5 py-2 bg-[#ECE5D3] hover:bg-[#D6C79A] text-[#1C1B16] border border-[#D5CBB0] rounded text-xs font-semibold transition-colors"
+                >
+                  {qrCopied ? '✓ Link Copied' : 'Copy Verification Link'}
+                </button>
+
+                <a
+                  href={qrDataUrl}
+                  download={`ticket-qr-${qrModalTicket.id}.png`}
+                  className="px-3.5 py-2 bg-[#ECE5D3] hover:bg-[#D6C79A] text-[#1C1B16] border border-[#D5CBB0] rounded text-xs font-semibold transition-colors"
+                >
+                  Download QR PNG
+                </a>
+              </div>
+            </div>
+
+            <div className="p-4 bg-[#ECE5D3] border-t border-[#D5CBB0] flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => setQrModalTicket(null)}
+                className="px-3 py-1.5 text-xs text-[#55503F] hover:text-[#1C1B16]"
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const target = qrModalTicket;
+                  setQrModalTicket(null);
+                  if (onPreviewTenantVerification) {
+                    onPreviewTenantVerification(target);
+                  } else if (qrVerificationUrl) {
+                    window.location.href = qrVerificationUrl;
+                  }
+                }}
+                className="px-4 py-2 bg-[#12201A] hover:bg-[#1B2D25] text-[#E0C080] font-semibold text-xs rounded transition-colors"
+              >
+                Preview Tenant Scan View →
               </button>
             </div>
           </div>
