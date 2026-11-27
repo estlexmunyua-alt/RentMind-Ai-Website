@@ -363,8 +363,24 @@ export default function App() {
           clearVerificationMode();
           if (tab === 'terminal') {
             handleOpenTerminal();
+            return;
+          }
+          setActiveTab('public');
+          const sectionMap: Record<string, string> = {
+            pillars: 'pillars-section',
+            stakeholders: 'stakeholders-section',
+            architecture: 'architecture-section',
+            'product-proof': 'product-proof-section',
+            'passport-simulator': 'passport-simulator-section',
+            pilot: 'pilot-section',
+            constitution: 'constitution-section',
+          };
+          const targetId = sectionMap[tab];
+          if (targetId) {
+            setTimeout(() => {
+              document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' });
+            }, 80);
           } else {
-            setActiveTab('public');
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }
         }}

@@ -9,7 +9,7 @@
 export interface SystemReadinessItem {
   id: string;
   name: string;
-  status: 'Active' | 'Connected' | 'Pending';
+  status: 'Active' | 'Connected' | 'Pending' | 'Preparing';
   channel: string;
   description: string;
   badgeColor: string;
@@ -38,10 +38,10 @@ export interface LivePilotTelemetry {
  * householdsOnboarded: 0, recordsCreated: 0, status: "Pilot 01 · Cohort Selection & Setup in Progress"
  */
 export const LIVE_PILOT_TELEMETRY: LivePilotTelemetry = {
-  status: "Pilot 01 · Cohort Selection & Setup in Progress",
-  statusBadge: "Status: Preparing Infrastructure & Cohort Selection",
-  phase: "Pre-Pilot Infrastructure & Readiness Phase",
-  deploymentZone: "Nairobi Metropolitan Area",
+  status: "Pilot 01 · Roysambu 38-Unit Cohort Validation Preparing",
+  statusBadge: "Status: Preparing Infrastructure & Cohort Onboarding",
+  phase: "Pre-Pilot Infrastructure & Field Readiness Phase",
+  deploymentZone: "Nairobi Metropolitan Area (Roysambu Cohort)",
   householdsOnboarded: 0,
   recordsCreated: 0,
   propertiesParticipating: 0,
@@ -69,9 +69,9 @@ export const LIVE_PILOT_TELEMETRY: LivePilotTelemetry = {
     {
       id: 'cohort-onboarding',
       name: 'Cohort Onboarding',
-      status: 'Pending',
-      channel: 'Field Engagement & Landlord Protocol Execution',
-      description: 'Estate cohort selection, baseline survey, and tripartite tenant-landlord agreements in progress.',
+      status: 'Preparing',
+      channel: 'Roysambu 38-Unit Cohort & Landlord Protocol',
+      description: 'Unit verification, caretaker mandate binding, and baseline tenant onboarding in preparation.',
       badgeColor: 'bg-amber-100 text-amber-900 border-amber-300'
     }
   ],
