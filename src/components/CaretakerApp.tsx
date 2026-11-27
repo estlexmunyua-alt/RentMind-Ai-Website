@@ -441,6 +441,16 @@ export const CaretakerApp: React.FC<CaretakerAppProps> = ({
         </div>
       )}
 
+      {/* Sample Data Disclaimer */}
+      <div className="p-3 bg-[#FFF8E7] border border-[#B8863F] rounded text-xs text-[#7C5A2A] flex flex-wrap items-center justify-between gap-2">
+        <span className="font-mono font-semibold">
+          ⚠ SIMULATED CARETAKER TERMINAL · ALL STAFF & TENANT RECORDS ARE FICTIONAL SAMPLE DATA (TIER B AGENCY STATEMENTS)
+        </span>
+        <span className="font-mono text-[10px] bg-[#ECE5D3] px-2 py-0.5 rounded text-[#1C1B16] font-bold">
+          SAMPLE DATA ONLY
+        </span>
+      </div>
+
       {/* Top Console Header & Mandate Bar */}
       <div className="bg-[#12201A] text-[#F3EEDF] p-6 sm:p-7 rounded-lg border border-[#34483E] space-y-4 shadow-xl">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -671,7 +681,7 @@ export const CaretakerApp: React.FC<CaretakerAppProps> = ({
                     <span>🔒 ANTI-SABOTAGE QUARANTINE: CROSS-ESTATE LOCK ACTIVE</span>
                   </div>
                   <p className="text-[#55503F] leading-relaxed text-[11px]">
-                    This dispatch belongs to <strong>{selectedTicket.propertyName}</strong>, which is exclusively assigned to <strong>{selectedTicket.assignedCaretakerName} (#{selectedTicket.assignedCaretakerBadge})</strong>. As Caretaker of {caretaker.assignedPropertyName}, all modifications, field note entries, photo attachments, and status stamping are disabled on this ticket to eliminate tampering and sabotage between staff.
+                    This dispatch belongs to <strong>{selectedTicket.propertyName}</strong>, which is exclusively assigned to <strong>{selectedTicket.assignedCaretakerName} (#{selectedTicket.assignedCaretakerBadge})</strong>. As Caretaker of {caretaker.assignedPropertyName}, all modifications, field note entries, photo attachments, and status stamping are disabled on this ticket to maintain estate mandate integrity and prevent cross-property staff modifications.
                   </p>
                 </div>
               )}

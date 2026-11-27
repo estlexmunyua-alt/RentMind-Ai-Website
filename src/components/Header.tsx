@@ -3,28 +3,39 @@ import React, { useState } from 'react';
 interface HeaderProps {
   activeTab: string;
   setActiveTab: (tab: string) => void;
-  onOpenVault: () => void;
-  onJoinPilot: () => void;
-  onOpenAuthModal?: () => void;
+  onOpenTerminal?: () => void;
+  onJoinPilot?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
   activeTab,
   setActiveTab,
-  onOpenVault,
+  onOpenTerminal,
   onJoinPilot,
-  onOpenAuthModal,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navLinks = [
-    { id: 'passport', label: 'Rental Passport' },
-    { id: 'caretaker', label: 'Caretaker Ops' },
-    { id: 'reconciler', label: 'Split Reconciler' },
-    { id: 'disputes', label: 'Neutral Disputes' },
-    { id: 'pilot', label: 'Pilot 01 Nairobi' },
-    { id: 'constitution', label: 'Constitution' },
+    { id: 'passport', label: 'Rental Passport', sectionId: 'passport-section' },
+    { id: 'how-it-works', label: 'How it Works', sectionId: 'how-it-works-section' },
+    { id: 'lenders', label: 'For Lenders', sectionId: 'lenders-section' },
+    { id: 'pilot', label: 'Pilot 01 Nairobi', sectionId: 'pilot-section' },
+    { id: 'constitution', label: 'Constitution', sectionId: 'constitution-section' },
   ];
+
+  const handleNavClick = (sectionId: string) => {
+    if (activeTab !== 'public') {
+      setActiveTab('public');
+      setTimeout(() => {
+        const el = document.getElementById(sectionId);
+        el?.scrollIntoView({ behavior: 'smooth' });
+      }, 100);
+    } else {
+      const el = document.getElementById(sectionId);
+      el?.scrollIntoView({ behavior: 'smooth' });
+    }
+    setMobileMenuOpen(false);
+  };
 
   return (
     <header className="sticky top-0 z-40 bg-[#12201A] text-[#F3EEDF] border-b border-[#34483E]">
@@ -34,7 +45,7 @@ export const Header: React.FC<HeaderProps> = ({
           href="#top" 
           onClick={(e) => {
             e.preventDefault();
-            setActiveTab('passport');
+            setActiveTab('public');
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
           className="font-serif text-xl sm:text-2xl font-semibold tracking-tight text-[#F3EEDF] hover:text-[#E0C080] transition-colors"
@@ -42,54 +53,33 @@ export const Header: React.FC<HeaderProps> = ({
           Rental<span className="italic text-[#E0C080] font-normal">Mind</span> AI
         </a>
 
-        {/* Zone 2: 4-6 clean text navigation links */}
+        {/* Zone 2: Navigation Links */}
         <nav className="hidden lg:flex items-center gap-6 text-sm font-medium text-[#C5CBC0]">
-          {navLinks.map((link) => {
-            const isActive = activeTab === link.id;
-            return (
-              <button
-                key={link.id}
-                onClick={() => setActiveTab(link.id)}
-                className={`whitespace-nowrap transition-colors py-1 relative ${
-                  isActive
-                    ? 'text-[#E0C080] font-semibold'
-                    : 'text-[#C5CBC0] hover:text-[#F3EEDF]'
-                }`}
-              >
-                {link.label}
-                {isActive && (
-                  <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#E0C080]" />
-                )}
-              </button>
-            );
-          })}
+          {navLinks.map((link) => (
+            <button
+              key={link.id}
+              onClick={() => handleNavClick(link.sectionId)}
+              className="whitespace-nowrap transition-colors py-1 hover:text-[#F3EEDF]"
+            >
+              {link.label}
+            </button>
+          ))}
         </nav>
 
-        {/* Zone 3: 1-2 primary actions */}
+        {/* Zone 3: Primary actions */}
         <div className="flex items-center gap-2.5">
-          <button
-            onClick={() => setActiveTab('caretaker')}
-            className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded border transition-colors whitespace-nowrap ${
-              activeTab === 'caretaker'
-                ? 'bg-[#E0C080] text-[#1C1B16] border-[#E0C080]'
-                : 'text-[#E0C080] border-[#7C5A2A] hover:bg-[#1B2D25]'
-            }`}
-            title="Caretaker & Maintenance Operations Console"
-          >
-            <span>🔧 Staff Portal</span>
-          </button>
+          {onOpenTerminal && (
+            <button
+              onClick={onOpenTerminal}
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#E0C080] border border-[#7C5A2A] hover:bg-[#1B2D25] rounded transition-colors whitespace-nowrap"
+            >
+              <span>Pilot 01 Terminal 🔒</span>
+            </button>
+          )}
 
           <button
-            onClick={onOpenVault}
-            className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#C5CBC0] hover:text-[#F3EEDF] border border-[#34483E] hover:border-[#7C5A2A] rounded transition-colors whitespace-nowrap"
-            title="Generate time-bound scoped disclosure pass for lenders"
-          >
-            <span>Selective Share</span>
-          </button>
-
-          <button
-            onClick={onJoinPilot}
-            className="px-4 py-2 text-xs sm:text-sm font-semibold text-[#1C1B16] bg-[#E0C080] hover:bg-[#ECD39B] rounded transition-colors whitespace-nowrap shadow-sm"
+            onClick={onJoinPilot || (() => alert('Join Pilot 01 Nairobi — Contact pilot@rentalmind.ai to enrol your property or tenancy.'))}
+            className="px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-[#1C1B16] bg-[#E0C080] hover:bg-[#ECD39B] rounded transition-colors whitespace-nowrap shadow-xs"
           >
             Join Pilot 01
           </button>
@@ -113,34 +103,27 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-[#1B2D25] border-b border-[#34483E] px-4 py-3 space-y-2 text-sm">
+        <div className="lg:hidden bg-[#1B2D25] border-b border-[#34483E] px-4 py-4 space-y-2">
           {navLinks.map((link) => (
             <button
               key={link.id}
-              onClick={() => {
-                setActiveTab(link.id);
-                setMobileMenuOpen(false);
-              }}
-              className={`block w-full text-left py-2 px-2 rounded ${
-                activeTab === link.id
-                  ? 'bg-[#12201A] text-[#E0C080] font-semibold'
-                  : 'text-[#C5CBC0] hover:bg-[#12201A] hover:text-[#F3EEDF]'
-              }`}
+              onClick={() => handleNavClick(link.sectionId)}
+              className="block w-full text-left py-2 px-3 text-sm text-[#C5CBC0] hover:text-[#E0C080] hover:bg-[#12201A] rounded"
             >
               {link.label}
             </button>
           ))}
-          <div className="pt-2 border-t border-[#34483E]">
+          {onOpenTerminal && (
             <button
               onClick={() => {
-                onOpenVault();
+                onOpenTerminal();
                 setMobileMenuOpen(false);
               }}
-              className="w-full text-left py-2 px-2 text-[#E0C080] text-xs font-medium"
+              className="block w-full text-left py-2 px-3 text-sm text-[#E0C080] font-semibold border-t border-[#34483E] mt-2 pt-3"
             >
-              Selective Share / Vault Pass
+              Pilot 01 Terminal 🔒
             </button>
-          </div>
+          )}
         </div>
       )}
     </header>

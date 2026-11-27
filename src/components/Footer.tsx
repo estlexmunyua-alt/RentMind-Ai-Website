@@ -2,10 +2,10 @@ import React from 'react';
 
 interface FooterProps {
   onNavigate: (tab: string) => void;
-  onJoinPilot: () => void;
+  onOpenInvestorGate?: () => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({ onNavigate, onJoinPilot }) => {
+export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenInvestorGate }) => {
   return (
     <footer className="bg-[#12201A] text-[#9FA99F] border-t border-[#34483E] pt-12 pb-14 text-xs">
       <div className="max-w-[1240px] mx-auto px-4 sm:px-6 space-y-10">
@@ -17,10 +17,10 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onJoinPilot }) => {
               Rental<span className="italic text-[#E0C080]">Mind</span> AI
             </div>
             <p className="text-xs text-[#C5CBC0] max-w-md leading-relaxed">
-              A tenant-controlled trust and evidence layer for Africa’s informal rental economy. Grounded in Nairobi municipal housing reality, M-Pesa transaction flows, and unwavering epistemic humility.
+              A tenant-controlled trust and evidence layer for Africa’s informal rental economy. Upholding epistemic humility, preserving data sovereignty, displaying disputes neutrally without penalty, and maintaining strict transparency around data provenance (Tiers A through D).
             </p>
             <div className="text-[11px] text-[#7C5A2A] font-mono">
-              Constitutional Doctrine v1.0 · Fixed Intent. Adaptive Mechanism. Traceable Always.
+              Constitutional Evidence Protocol · Nairobi, Kenya
             </div>
           </div>
 
@@ -31,26 +31,10 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onJoinPilot }) => {
             <ul className="space-y-1.5 text-xs text-[#C5CBC0]">
               <li>
                 <button
-                  onClick={() => onNavigate('passport')}
+                  onClick={() => onNavigate('public')}
                   className="hover:text-[#E0C080] transition-colors"
                 >
-                  Sovereign Rental Passport
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => onNavigate('reconciler')}
-                  className="hover:text-[#E0C080] transition-colors"
-                >
-                  Split-Payment Reconciler
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => onNavigate('disputes')}
-                  className="hover:text-[#E0C080] transition-colors"
-                >
-                  Neutral Dispute Ledger
+                  Public Overview & Doctrine
                 </button>
               </li>
               <li>
@@ -58,9 +42,35 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onJoinPilot }) => {
                   onClick={() => onNavigate('pilot')}
                   className="hover:text-[#E0C080] transition-colors"
                 >
-                  Pilot 01 Nairobi Telemetry
+                  Pilot 01 Scoreboard (Live Telemetry)
                 </button>
               </li>
+              <li>
+                <button
+                  onClick={() => onNavigate('passport')}
+                  className="hover:text-[#E0C080] transition-colors"
+                >
+                  Passport Simulator 🧪
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={() => onNavigate('terminal')}
+                  className="hover:text-[#E0C080] transition-colors"
+                >
+                  Pilot 01 Terminal (Operational Demo) 🔒
+                </button>
+              </li>
+              {onOpenInvestorGate && (
+                <li>
+                  <button
+                    onClick={onOpenInvestorGate}
+                    className="text-[#7C5A2A] hover:text-[#E0C080] transition-colors font-mono"
+                  >
+                    Partner & TAM Accreditation [Gated] 🔒
+                  </button>
+                </li>
+              )}
             </ul>
           </div>
 
@@ -69,32 +79,25 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onJoinPilot }) => {
               Institutional Engagement
             </div>
             <p className="text-[11px] text-[#C5CBC0] leading-relaxed">
-              SACCOs, commercial banks, and impact investors seeking structured, audit-ready informal housing evidence for Pilot 01:
+              For SACCOs, housing lenders, municipal housing authorities, and researchers evaluating decentralized tenancy evidence:
             </p>
-            <button
-              onClick={onJoinPilot}
+            <a
+              href="mailto:pilot@rentalmind.ai?subject=RentalMind%20Pilot%20Evaluation"
               className="inline-block mt-1 text-[#E0C080] hover:underline font-semibold"
             >
-              Partner with Pilot 01 →
-            </button>
+              Contact Pilot Leadership →
+            </a>
           </div>
         </div>
 
-        {/* Disclaimer / Non-Negotiable Limits */}
+        {/* Disclaimer / Epistemic Humility Declaration */}
         <div className="pt-6 border-t border-[#34483E] text-[11px] text-[#9FA99F] space-y-2">
           <p>
-            <strong className="text-[#EDE8DA]">What RentalMind is not:</strong> We are not a credit reference bureau (CRB), financial lender, SACCO, debt collection agency, or property manager. We never calculate credit scores or make lending decisions. Lenders and courts preserve their own independent discretion.
+            <strong className="text-[#EDE8DA]">Epistemic & Legal Transparency:</strong> RentalMind AI is an evidence and trust infrastructure protocol, not a credit bureau, property management agency, or legal court. It does not calculate automated credit scores or grant legal immunity. On-site caretakers act as the landlord's agent; their statements are recorded at Tier B with declared interest. M-Pesa receipts are confirmed by Safaricom statement feeds (Tier C).
           </p>
-          <p>
-            <strong className="text-[#EDE8DA]">What we will never do:</strong> We will never sell tenant rental records, turn pending disputes into punitive marks, present self-reported declarations as independently corroborated, or allow an AI algorithm to silently dictate housing eligibility.
-          </p>
-        </div>
-
-        {/* Bottom Row */}
-        <div className="pt-4 border-t border-[#34483E] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[11px] text-[#9FA99F]">
-          <div>© {new Date().getFullYear()} RentalMind AI. Nairobi, Kenya. All rights reserved.</div>
-          <div className="font-mono text-[10px]">
-            SHA-256 Protocol Anchor: rm_genesis_nbi_2026_01
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-3 border-t border-[#34483E]/60 text-xs">
+            <span className="font-serif font-semibold text-[#EDE8DA]">RentalMind AI · Constitutional Doctrine v1.0</span>
+            <span className="italic font-mono text-[#E0C080]">Fixed intent. Adaptive mechanism. Traceable always.</span>
           </div>
         </div>
 

@@ -12,7 +12,7 @@ export const JoinPilotModal: React.FC<JoinPilotModalProps> = ({ isOpen, onClose 
   const [phoneOrEmail, setPhoneOrEmail] = useState('');
   const [estate, setEstate] = useState('Roysambu');
   const [unitCount, setUnitCount] = useState('1');
-  const [orgName, setOrgName] = useState('');
+  const [notes, setNotes] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
   if (!isOpen) return null;
@@ -23,25 +23,25 @@ export const JoinPilotModal: React.FC<JoinPilotModalProps> = ({ isOpen, onClose 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-xs">
       <div 
         className="w-full max-w-lg bg-[#F6F2E8] border border-[#D5CBB0] rounded-lg shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
         role="dialog"
         aria-modal="true"
       >
-        <div className="p-5 bg-[#12201A] text-[#F3EEDF] flex items-center justify-between border-b border-[#34483E]">
+        <div className="p-4 bg-[#12201A] text-[#F3EEDF] flex items-center justify-between border-b border-[#34483E]">
           <div>
             <div className="text-xs uppercase tracking-wider text-[#E0C080] font-mono">
-              Pilot 01 · Nairobi Field Cohort
+              Pilot 01 · Nairobi · Preparing
             </div>
-            <h3 className="font-serif text-lg font-semibold mt-0.5">
-              Enrol in RentalMind Trust Network
+            <h3 className="font-serif text-base font-semibold mt-0.5">
+              Join Pilot 01
             </h3>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-[#C5CBC0] hover:text-[#F3EEDF] rounded text-lg leading-none"
-            aria-label="Close modal"
+            className="p-1 text-[#C5CBC0] hover:text-[#F3EEDF] text-lg leading-none"
+            aria-label="Close"
           >
             ✕
           </button>
@@ -54,36 +54,35 @@ export const JoinPilotModal: React.FC<JoinPilotModalProps> = ({ isOpen, onClose 
                 ✓
               </div>
               <h4 className="font-serif text-lg font-semibold text-[#1C1B16]">
-                Enrolment Intent Received
+                Pilot 01 Enrolment Registered
               </h4>
               <p className="text-[#55503F] leading-relaxed">
-                Thank you, <strong>{fullName}</strong>. Our Nairobi field pilot coordinator (Rebeccah Ndegwa & Team) will contact you at <strong>{phoneOrEmail}</strong> for baseline verification in {estate}.
+                Thank you, <strong>{fullName}</strong>. Rebeccah Ndegwa and our Nairobi field team will reach out at <strong>{phoneOrEmail}</strong> regarding property onboarding in {estate}.
               </p>
-              <div className="p-3 bg-[#ECE5D3] rounded text-[11px] text-[#55503F]">
-                Reference ID: RM-PILOT-NBI-{Math.floor(1000 + Math.random() * 9000)} · Protected by Constitutional Sovereignty
+              <div className="p-3 bg-[#ECE5D3] rounded text-[11px] text-[#7C5A2A] font-mono">
+                Pilot Dossier Ref: NBI-P01-{Math.floor(1000 + Math.random() * 9000)}
               </div>
               <button
                 onClick={onClose}
-                className="mt-3 px-5 py-2 text-xs font-semibold bg-[#12201A] text-[#E0C080] rounded hover:bg-[#1B2D25]"
+                className="mt-2 px-5 py-2 text-xs font-semibold bg-[#12201A] text-[#E0C080] rounded hover:bg-[#1B2D25]"
               >
-                Return to Ledger
+                Close
               </button>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               <p className="text-[#55503F] leading-relaxed">
-                Join our first controlled learning cohort in Nairobi. We are onboarding individual tenants, small-scale caretakers, property managers, and SACCO lending partners.
+                Tenants, landlords, and property managers: tell us where you live or manage. Lenders, SACCOs, and funders: partner with us on Pilot 01.
               </p>
 
-              {/* Role Selector */}
               <div>
-                <label className="block font-semibold mb-1 text-[#1C1B16]">Your Role in the Tenancy Ecosystem</label>
+                <label className="block font-semibold mb-1 text-[#1C1B16]">Your Role</label>
                 <div className="grid grid-cols-2 gap-2">
                   {[
-                    { id: 'tenant', label: 'Tenant (Resident)' },
-                    { id: 'landlord', label: 'Landlord / Caretaker' },
-                    { id: 'ambassador', label: 'Field Ambassador' },
-                    { id: 'institutional', label: 'SACCO / Lender' },
+                    { id: 'tenant', label: 'Tenant' },
+                    { id: 'landlord', label: 'Landlord / Manager' },
+                    { id: 'ambassador', label: 'Ambassador' },
+                    { id: 'institutional', label: 'Lender / Funder' },
                   ].map((r) => (
                     <button
                       key={r.id}
@@ -92,7 +91,7 @@ export const JoinPilotModal: React.FC<JoinPilotModalProps> = ({ isOpen, onClose 
                       className={`p-2 rounded text-left border transition-colors ${
                         role === r.id
                           ? 'border-[#12201A] bg-[#ECE5D3] font-semibold text-[#1C1B16]'
-                          : 'border-[#D5CBB0] bg-[#FDFBF7] text-[#55503F] hover:text-[#1C1B16]'
+                          : 'border-[#D5CBB0] bg-[#FDFBF7] text-[#55503F]'
                       }`}
                     >
                       {r.label}
@@ -101,28 +100,27 @@ export const JoinPilotModal: React.FC<JoinPilotModalProps> = ({ isOpen, onClose 
                 </div>
               </div>
 
-              {/* Basic Fields */}
               <div className="space-y-3">
                 <div>
-                  <label className="block font-semibold mb-1 text-[#1C1B16]">Full Legal or Trading Name</label>
+                  <label className="block font-semibold mb-1 text-[#1C1B16]">Full Name</label>
                   <input
                     type="text"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    placeholder="e.g. Grace Nyambura"
+                    placeholder="e.g. Grace Muthoni"
                     className="w-full p-2.5 bg-[#FDFBF7] border border-[#D5CBB0] rounded text-[#1C1B16]"
                     required
                   />
                 </div>
 
                 <div>
-                  <label className="block font-semibold mb-1 text-[#1C1B16]">Mobile Number (Safaricom M-Pesa / WhatsApp) or Email</label>
+                  <label className="block font-semibold mb-1 text-[#1C1B16]">Mobile Phone (M-Pesa / WhatsApp) or Email</label>
                   <input
                     type="text"
                     value={phoneOrEmail}
                     onChange={(e) => setPhoneOrEmail(e.target.value)}
                     placeholder="+254 7XX XXX XXX or name@domain.com"
-                    className="w-full p-2.5 bg-[#FDFBF7] border border-[#D5CBB0] rounded text-[#1C1B16] font-mono"
+                    className="w-full p-2.5 bg-[#FDFBF7] border border-[#D5CBB0] rounded font-mono text-[#1C1B16]"
                     required
                   />
                 </div>
@@ -141,33 +139,31 @@ export const JoinPilotModal: React.FC<JoinPilotModalProps> = ({ isOpen, onClose 
                       <option value="South B">South B</option>
                       <option value="Rongai">Rongai</option>
                       <option value="Westlands">Westlands</option>
-                      <option value="Pangani">Pangani</option>
-                      <option value="Kahawa West">Kahawa West</option>
+                      <option value="Other Nairobi Estate">Other Nairobi Estate</option>
                     </select>
                   </div>
 
-                  {role === 'landlord' ? (
-                    <div>
-                      <label className="block font-semibold mb-1 text-[#1C1B16]">Units Under Management</label>
-                      <input
-                        type="number"
-                        value={unitCount}
-                        onChange={(e) => setUnitCount(e.target.value)}
-                        className="w-full p-2.5 bg-[#FDFBF7] border border-[#D5CBB0] rounded text-[#1C1B16] font-mono"
-                      />
-                    </div>
-                  ) : (
-                    <div>
-                      <label className="block font-semibold mb-1 text-[#1C1B16]">Organization (Optional)</label>
-                      <input
-                        type="text"
-                        value={orgName}
-                        onChange={(e) => setOrgName(e.target.value)}
-                        placeholder="e.g. Qwetucasa / Self"
-                        className="w-full p-2.5 bg-[#FDFBF7] border border-[#D5CBB0] rounded text-[#1C1B16]"
-                      />
-                    </div>
-                  )}
+                  <div>
+                    <label className="block font-semibold mb-1 text-[#1C1B16]">Units / Scope</label>
+                    <input
+                      type="text"
+                      value={unitCount}
+                      onChange={(e) => setUnitCount(e.target.value)}
+                      placeholder="e.g. 1 unit or 36-unit block"
+                      className="w-full p-2.5 bg-[#FDFBF7] border border-[#D5CBB0] rounded font-mono text-[#1C1B16]"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block font-semibold mb-1 text-[#1C1B16]">Brief Notes / Specific Interests (Optional)</label>
+                  <textarea
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    rows={2}
+                    placeholder="Tell us about your tenancy, property management workflow, or integration needs..."
+                    className="w-full p-2.5 bg-[#FDFBF7] border border-[#D5CBB0] rounded resize-none text-[#1C1B16]"
+                  />
                 </div>
               </div>
 
@@ -176,7 +172,7 @@ export const JoinPilotModal: React.FC<JoinPilotModalProps> = ({ isOpen, onClose 
                   type="submit"
                   className="w-full py-2.5 bg-[#12201A] hover:bg-[#1B2D25] text-[#E0C080] font-semibold text-xs rounded transition-colors shadow-sm"
                 >
-                  Submit Enrolment Request →
+                  Join Pilot 01 →
                 </button>
               </div>
             </form>

@@ -272,6 +272,89 @@ export const PILOT_NEIGHBORHOODS = [
   },
 ];
 
+/**
+ * Dedicated Prototype Sandbox Data Object
+ * Relabels all hardcoded seed records (e.g. KES 27,500 STK Push, 164 households, simulated vouchers)
+ * for interactive system simulation and protocol demonstration without altering live telemetry.
+ */
+export const sandboxData = {
+  label: "Interactive System Simulator — Synthetic Test Data for Protocol Demonstration",
+  totalTargetHouseholds: 164, // 38 + 24 + 42 + 29 + 31 prospective pilot units
+  totalTargetRecords: 1340,   // 312 + 245 + 290 + 278 + 215 prospective cohort records
+  cohorts: PILOT_NEIGHBORHOODS,
+  primaryProfile: PRIMARY_PROFILE,
+  sampleRecords: SAMPLE_RECORDS,
+  seedStkPush: {
+    id: 'REC-SIM-STK-27500',
+    title: 'KES 27,500 STK Push · September Rent Settlement',
+    date: '2026-09-03',
+    category: 'rent_payment' as const,
+    tier: 'C' as const,
+    amountKES: 27500,
+    origin: 'Safaricom Daraja API v2 · Live STK Push Sandbox Simulator',
+    declaredInterest: 'Neutral third-party' as const,
+    summary: 'Direct Safaricom Daraja STK push payment of KES 27,500 for Unit 4B. Reconciled and elevated to Tier C via independent telco statement hash.',
+    details: 'Tenant triggered instant Safaricom prompt on handset +254 722 345 890. Payment captured with zero manual bank slip reconciliation.',
+    counterparty: 'Peter Kamau Kuria (Landlord Paybill 400200)',
+    estate: 'Riverside / Kilimani, Nairobi',
+    unit: 'Flat 4B',
+    hash: 'sha256:88e4f1a2c3b4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0',
+    auditTrail: [
+      {
+        timestamp: '2026-09-03 10:14 EAT',
+        actor: 'Tenant (Faith Wanjiku)',
+        action: 'Initiated STK push prompt for KES 27,500 via mobile terminal',
+        previousTier: undefined,
+        newTier: 'A' as const,
+        evidenceRef: 'Handset Session #STK-90184',
+      },
+      {
+        timestamp: '2026-09-03 10:15 EAT',
+        actor: 'Safaricom Daraja Webhook Gateway',
+        action: 'Callback received with resultCode 0 (Completed). Credited to landlord Paybill 400200.',
+        previousTier: 'A' as const,
+        newTier: 'C' as const,
+        evidenceRef: 'Daraja Merchant Txn QK749102MA (KES 27,500.00)',
+      },
+    ],
+  },
+  seedUssdHandshake: {
+    id: 'REC-SIM-USSD-0412',
+    title: 'Caretaker USSD Cash Voucher Handshake (*384*44#)',
+    date: '2026-09-03',
+    category: 'split_payment' as const,
+    tier: 'B' as const,
+    amountKES: 8000,
+    origin: 'Africa\'s Talking USSD Gateway *384*44# · Telephony Bridge',
+    declaredInterest: 'Interested party (Landlord/Caretaker)' as const,
+    summary: 'Caretaker Juma Omwamba acknowledged receipt of KES 8,000 physical cash notes via USSD verification token *384*44#. Elevated from Tier A to Tier B.',
+    details: 'Offline bilateral attestation executed on 2G feature phone. Resolves split cash/mobile payment without requiring smartphone data for the estate superintendent.',
+    counterparty: 'Juma Omwamba (Caretaker #CT-804)',
+    estate: 'Riverside / Kilimani, Nairobi',
+    unit: 'Flat 4B',
+    hash: 'sha256:3c2b1a0f9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9c8b7a6f5e4d3c2b',
+    auditTrail: [
+      {
+        timestamp: '2026-09-03 14:30 EAT',
+        actor: 'Tenant (Faith Wanjiku)',
+        action: 'Handed KES 8,000 cash notes to caretaker; generated USSD verification code',
+        previousTier: undefined,
+        newTier: 'A' as const,
+        evidenceRef: 'Paper Carbon Voucher #0412',
+      },
+      {
+        timestamp: '2026-09-03 14:32 EAT',
+        actor: 'Caretaker Juma Omwamba (CT-804)',
+        action: 'Dialled *384*44# and entered PIN to authenticate cash voucher receipt #0412',
+        previousTier: 'A' as const,
+        newTier: 'B' as const,
+        evidenceRef: 'USSD Token Auth TXN-8849-CONF',
+      },
+    ],
+  }
+};
+
+
 export const CONSTITUTIONAL_TENETS = [
   {
     number: '01',

@@ -3,27 +3,48 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Header } from './components/Header';
-import { HeroSection } from './components/HeroSection';
-import { PassportExplorer } from './components/PassportExplorer';
-import { SplitPaymentReconciler } from './components/SplitPaymentReconciler';
-import { NeutralDisputes } from './components/NeutralDisputes';
-import { PilotScoreboard } from './components/PilotScoreboard';
-import { ConstitutionalDoctrine } from './components/ConstitutionalDoctrine';
+import { RentalMindPublicSite } from './components/RentalMindPublicSite';
+import { LandlordPlatform } from './components/LandlordPlatform';
+import { TenantPortal } from './components/TenantPortal';
 import { CaretakerApp } from './components/CaretakerApp';
-import { SelectiveDisclosureModal } from './components/SelectiveDisclosureModal';
-import { JoinPilotModal } from './components/JoinPilotModal';
+import { StakeholderValueHub } from './components/StakeholderValueHub';
 import { AuthModal } from './components/AuthModal';
+import { JoinPilotModal } from './components/JoinPilotModal';
+import { InvestorGateModal } from './components/InvestorGateModal';
 import { Footer } from './components/Footer';
-import { CaretakerProfile } from './types/rentalmind';
-import { CARETAKER_STAFF_REGISTRY } from './data/mockData';
+import { CaretakerProfile, MaintenanceTicket } from './types/rentalmind';
+import { CARETAKER_STAFF_REGISTRY, INITIAL_MAINTENANCE_TICKETS } from './data/mockData';
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<string>('passport');
-  const [isVaultOpen, setIsVaultOpen] = useState(false);
-  const [isPilotModalOpen, setIsPilotModalOpen] = useState(false);
+  // Public front door is default; operational terminal is isolated
+  const [activeTab, setActiveTab] = useState<string>('public');
+  const [terminalSubTab, setTerminalSubTab] = useState<'landlord' | 'tenant' | 'caretaker'>('landlord');
+  
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [isPilotModalOpen, setIsPilotModalOpen] = useState(false);
+  const [isInvestorGateOpen, setIsInvestorGateOpen] = useState(false);
+  const [isInvestorUnlocked, setIsInvestorUnlocked] = useState(false);
+
+  // Synchronized Maintenance Tickets across Landlord, Tenant, and Caretaker
+  const [tickets, setTickets] = useState<MaintenanceTicket[]>(() => {
+    const saved = localStorage.getItem('rentalmind_maintenance_tickets');
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch (e) {
+        // ignore
+      }
+    }
+    return INITIAL_MAINTENANCE_TICKETS;
+  });
+
+  useEffect(() => {
+    localStorage.setItem('rentalmind_maintenance_tickets', JSON.stringify(tickets));
+  }, [tickets]);
+
+  // Active Caretaker
   const [activeCaretaker, setActiveCaretaker] = useState<CaretakerProfile>(() => {
     const saved = localStorage.getItem('rentalmind_active_caretaker');
     if (saved) {
@@ -36,110 +57,163 @@ export default function App() {
     return CARETAKER_STAFF_REGISTRY[0];
   });
 
+  // Handler for tenant adding a new repair ticket in the terminal
+  const handleTenantSubmitTicket = (newTicketData: Partial<MaintenanceTicket>) => {
+    const id = `TKT-2026-${Math.floor(100 + Math.random() * 900)}`;
+    const fullTicket: MaintenanceTicket = {
+      id,
+      propertyId: newTicketData.propertyId || 'c1',
+      propertyName: newTicketData.propertyName || 'Riverside Heights',
+      unitNumber: newTicketData.unitNumber || 'Flat 4B',
+      category: newTicketData.category || 'Plumbing & Water',
+      title: newTicketData.title || 'Reported maintenance defect',
+      description: newTicketData.description || '',
+      urgency: newTicketData.urgency || 'urgent',
+      status: 'reported',
+      reportedAt: newTicketData.reportedAt || new Date().toISOString().replace('T', ' ').substring(0, 16) + ' EAT',
+      tenantContactPhone: newTicketData.tenantContactPhone || '+254 722 345 890',
+      assignedCaretakerBadge: 'CT-804',
+      assignedCaretakerName: 'Juma Otieno',
+      fieldNotes: [
+        {
+          id: `fn-${Date.now()}`,
+          timestamp: new Date().toISOString().replace('T', ' ').substring(0, 16) + ' EAT',
+          staffBadge: 'SYSTEM',
+          note: 'Ticket dispatched automatically to resident caretaker queue (Sample Data).',
+        },
+      ],
+      photos: [],
+    };
+
+    setTickets([fullTicket, ...tickets]);
+    alert(`Repair request ${id} dispatched to Caretaker Juma Otieno (#CT-804) (Sample Data).`);
+  };
+
+  const handleOpenTerminal = () => {
+    setActiveTab('terminal');
+    const el = document.getElementById('main-content');
+    el?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F2E8] text-[#1C1B16] selection:bg-[#E0C080]/30 selection:text-[#12201A]">
+    <div className="min-h-screen flex flex-col overflow-x-hidden bg-[#F6F2E8] text-[#1C1B16] selection:bg-[#E0C080]/30 selection:text-[#12201A]">
       {/* Top Header */}
       <Header
         activeTab={activeTab}
-        setActiveTab={setActiveTab}
-        onOpenVault={() => setIsVaultOpen(true)}
-        onJoinPilot={() => setIsPilotModalOpen(true)}
-        onOpenAuthModal={() => setIsAuthModalOpen(true)}
-      />
-
-      {/* Hero Section */}
-      <HeroSection
-        onExplorePassport={() => {
-          setActiveTab('passport');
+        setActiveTab={(tab) => {
+          setActiveTab(tab);
           const el = document.getElementById('main-content');
           el?.scrollIntoView({ behavior: 'smooth' });
         }}
+        onOpenTerminal={handleOpenTerminal}
         onJoinPilot={() => setIsPilotModalOpen(true)}
-        onOpenSplitReconciler={() => {
-          setActiveTab('reconciler');
-          const el = document.getElementById('main-content');
-          el?.scrollIntoView({ behavior: 'smooth' });
-        }}
       />
 
-      {/* Main Interactive Work Area */}
-      <main id="main-content" className="flex-1 max-w-[1240px] w-full mx-auto px-4 sm:px-6 py-10 lg:py-14 space-y-10">
+      {/* Main Content Area */}
+      <main id="main-content" className="flex-1 max-w-[1120px] w-full mx-auto px-4 sm:px-6 py-10 lg:py-14 space-y-12">
         
-        {/* Navigation Rail / Secondary Chapter Selector */}
-        <div className="flex items-center justify-between border-b border-[#D5CBB0] pb-3 overflow-x-auto gap-4">
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            {[
-              { id: 'passport', label: '1. Rental Passport' },
-              { id: 'caretaker', label: '2. Caretaker Operations 🔒' },
-              { id: 'reconciler', label: '3. Split Reconciler' },
-              { id: 'disputes', label: '4. Neutral Disputes' },
-              { id: 'pilot', label: '5. Pilot 01 Nairobi' },
-              { id: 'constitution', label: '6. Constitution' },
-            ].map((tab) => (
+        {/* ============================================================== */}
+        {/* PUBLIC FRONT DOOR (CANONICAL NARRATIVE AS SPECIFIED) */}
+        {/* ============================================================== */}
+        {activeTab === 'public' && (
+          <RentalMindPublicSite
+            onJoinPilot={() => setIsPilotModalOpen(true)}
+            onPartnerWithUs={() => setIsPilotModalOpen(true)}
+            onOpenTerminal={handleOpenTerminal}
+          />
+        )}
+
+        {/* ============================================================== */}
+        {/* RESTRICTED OPERATIONAL VIEW: PILOT 01 TERMINAL */}
+        {/* ============================================================== */}
+        {activeTab === 'terminal' && (
+          <div className="space-y-6">
+            {/* Terminal Top Navigation Bar */}
+            <div className="bg-[#12201A] text-[#F3EEDF] p-4 rounded-lg border border-[#34483E] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md">
+              <div className="flex items-center gap-2">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#E0C080] animate-pulse" />
+                <span className="font-mono text-xs font-bold text-[#E0C080]">
+                  PILOT 01 OPERATIONAL TERMINAL (SAMPLE DATA WORKSPACE)
+                </span>
+              </div>
+
+              {/* Terminal Sub-Tabs */}
+              <div className="flex flex-wrap items-center gap-2">
+                {[
+                  { id: 'landlord', label: 'Landlord Evidence Terminal' },
+                  { id: 'tenant', label: 'Tenant Resident Portal' },
+                  { id: 'caretaker', label: 'Caretaker Operations 🔒' },
+                ].map((st) => (
+                  <button
+                    key={st.id}
+                    onClick={() => setTerminalSubTab(st.id as any)}
+                    className={`px-3 py-1 text-xs font-semibold rounded transition-colors ${
+                      terminalSubTab === st.id
+                        ? 'bg-[#E0C080] text-[#1C1B16]'
+                        : 'bg-[#1B2D25] text-[#C5CBC0] hover:text-[#F3EEDF] border border-[#34483E]'
+                    }`}
+                  >
+                    {st.label}
+                  </button>
+                ))}
+
+                <button
+                  onClick={() => setActiveTab('public')}
+                  className="px-3 py-1 text-xs font-medium text-[#C5CBC0] hover:text-[#E0C080] border border-[#7C5A2A] rounded transition-colors ml-2"
+                >
+                  ← Return to Public Front Door
+                </button>
+              </div>
+            </div>
+
+            {/* Terminal Workspace Tabs */}
+            {terminalSubTab === 'landlord' && (
+              <LandlordPlatform tickets={tickets} />
+            )}
+
+            {terminalSubTab === 'tenant' && (
+              <TenantPortal
+                tickets={tickets}
+                onSubmitTicket={handleTenantSubmitTicket}
+              />
+            )}
+
+            {terminalSubTab === 'caretaker' && (
+              <CaretakerApp
+                initialCaretaker={activeCaretaker}
+                onOpenAuthModal={() => setIsAuthModalOpen(true)}
+              />
+            )}
+          </div>
+        )}
+
+        {/* ============================================================== */}
+        {/* GATED RESEARCH VIEW: INVESTOR & TAM PROJECTIONS */}
+        {/* ============================================================== */}
+        {activeTab === 'gated-investor' && isInvestorUnlocked && (
+          <div className="space-y-6">
+            <div className="p-4 bg-[#FFF8E7] border-2 border-[#B8863F] rounded-lg text-xs text-[#7C5A2A] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <strong className="block text-[#1C1B16] text-sm">
+                  Gated Research Material · Speculative Venture Model
+                </strong>
+                <p>
+                  Isolated from public telemetry to uphold epistemic humility. Forward TAM multipliers and revenue projections do not constitute verified pilot performance.
+                </p>
+              </div>
               <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`py-1.5 px-3 text-xs sm:text-sm font-medium rounded transition-colors whitespace-nowrap ${
-                  activeTab === tab.id
-                    ? 'bg-[#12201A] text-[#F3EEDF] shadow-xs'
-                    : 'text-[#55503F] hover:text-[#1C1B16] hover:bg-[#ECE5D3]'
-                }`}
+                onClick={() => setActiveTab('public')}
+                className="px-3 py-1.5 bg-[#12201A] text-[#E0C080] text-xs font-semibold rounded shrink-0"
               >
-                {tab.label}
+                ← Exit to Public Front Door
               </button>
-            ))}
+            </div>
+
+            <StakeholderValueHub />
           </div>
-
-          <div className="shrink-0 hidden md:flex items-center gap-2 text-xs text-[#7C5A2A] font-mono">
-            <span>PROVENANCE: TIERS A → D</span>
-          </div>
-        </div>
-
-        {/* Tab View Switching */}
-        {activeTab === 'passport' && (
-          <PassportExplorer
-            onOpenVault={() => setIsVaultOpen(true)}
-            onOpenSplitReconciler={() => setActiveTab('reconciler')}
-          />
         )}
-
-        {activeTab === 'caretaker' && (
-          <CaretakerApp
-            initialCaretaker={activeCaretaker}
-            onOpenAuthModal={() => setIsAuthModalOpen(true)}
-          />
-        )}
-
-        {activeTab === 'reconciler' && (
-          <SplitPaymentReconciler
-            onRecordCreated={(title) => {
-              setActiveTab('passport');
-              alert(`Success: "${title}" elevated and recorded to active Rental Passport ledger!`);
-            }}
-          />
-        )}
-
-        {activeTab === 'disputes' && <NeutralDisputes />}
-
-        {activeTab === 'pilot' && (
-          <PilotScoreboard onJoinPilot={() => setIsPilotModalOpen(true)} />
-        )}
-
-        {activeTab === 'constitution' && <ConstitutionalDoctrine />}
 
       </main>
-
-      {/* Selective Disclosure Modal */}
-      <SelectiveDisclosureModal
-        isOpen={isVaultOpen}
-        onClose={() => setIsVaultOpen(false)}
-      />
-
-      {/* Join Pilot 01 Modal */}
-      <JoinPilotModal
-        isOpen={isPilotModalOpen}
-        onClose={() => setIsPilotModalOpen(false)}
-      />
 
       {/* Caretaker Authentication & Mandate Gateway Modal */}
       <AuthModal
@@ -147,7 +221,26 @@ export default function App() {
         onClose={() => setIsAuthModalOpen(false)}
         onCaretakerLogin={(ct) => {
           setActiveCaretaker(ct);
-          setActiveTab('caretaker');
+          setActiveTab('terminal');
+          setTerminalSubTab('caretaker');
+          const el = document.getElementById('main-content');
+          el?.scrollIntoView({ behavior: 'smooth' });
+        }}
+      />
+
+      {/* Join Pilot 01 Intake Modal */}
+      <JoinPilotModal
+        isOpen={isPilotModalOpen}
+        onClose={() => setIsPilotModalOpen(false)}
+      />
+
+      {/* Investor Material Gate Modal */}
+      <InvestorGateModal
+        isOpen={isInvestorGateOpen}
+        onClose={() => setIsInvestorGateOpen(false)}
+        onUnlock={() => {
+          setIsInvestorUnlocked(true);
+          setActiveTab('gated-investor');
           const el = document.getElementById('main-content');
           el?.scrollIntoView({ behavior: 'smooth' });
         }}
@@ -156,10 +249,14 @@ export default function App() {
       {/* Footer */}
       <Footer
         onNavigate={(tab) => {
-          setActiveTab(tab);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          if (tab === 'terminal') {
+            handleOpenTerminal();
+          } else {
+            setActiveTab('public');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
         }}
-        onJoinPilot={() => setIsPilotModalOpen(true)}
+        onOpenInvestorGate={() => setIsInvestorGateOpen(true)}
       />
     </div>
   );

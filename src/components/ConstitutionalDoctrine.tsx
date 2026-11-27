@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { CONSTITUTIONAL_TENETS } from '../data/mockData';
+import { PROVENANCE_TIERS, ProvenanceTier } from '../types/rentalmind';
 
 export const ConstitutionalDoctrine: React.FC = () => {
   const [selectedTenet, setSelectedTenet] = useState(0);
@@ -7,210 +8,161 @@ export const ConstitutionalDoctrine: React.FC = () => {
   const comparisonRows = [
     {
       dimension: 'Decision-Making Authority',
-      conventional: 'Opaque algorithm calculates single 300–850 score; automated binary reject/accept.',
-      rentalmind: 'Epistemic humility: Zero algorithmic scoring. Lenders & SACCOs retain sovereign underwriting judgment.',
+      crbApproach: 'Calculates an opaque 300–850 credit score with automated algorithmic accept/reject thresholds.',
+      rentalMindApproach: 'Evidence, never authority. Strictly delivers source-attributed records across Tiers A–D. Underwriters and courts preserve full discretion.',
     },
     {
-      dimension: 'Data Ownership & Consent',
-      conventional: 'Data scraped, centralized, and sold to debt collectors and marketing brokers.',
-      rentalmind: 'Tenant sovereign vault: Ephemeral, cryptographically signed, scope-limited passes issued by tenant.',
+      dimension: 'Tenant Data Sovereignty',
+      crbApproach: 'Scraped, aggregated into centralized predatory registries without continuous consent, and monetized.',
+      rentalMindApproach: 'Tenant holds cryptographic sovereignty. Records are private by default; access requires explicit, time-bound, revocable tenant authorization.',
     },
     {
-      dimension: 'Dispute Handling ("Pending is not guilty")',
-      conventional: 'Withheld payment or open dispute instantly marks tenant delinquent and slashes score.',
-      rentalmind: 'Open disputes recorded neutrally showing both perspectives side-by-side with zero score penalty.',
+      dimension: 'Dispute Handling',
+      crbApproach: 'Open maintenance or utility disputes trigger punitive score downgrades, treating pending claims as default.',
+      rentalMindApproach: 'Pending is not guilty. Unresolved disputes are recorded neutrally displaying both tenant and landlord positions with zero score penalty.',
     },
     {
-      dimension: 'Informal Cash-and-Mobile Splits',
-      conventional: 'Physical cash discarded as non-existent informal noise; only formal bank credit recognized.',
-      rentalmind: 'Dual-leg elevation: M-Pesa at Tier C, Cash voucher elevated to Tier B via Caretaker USSD handshake.',
+      dimension: 'Evidence Provenance',
+      crbApproach: 'Vague binary stamps like "Verified" without declaring who verified, when, or what financial interest was at stake.',
+      rentalMindApproach: 'Four explicit provenance tiers (A through D) with declared counterparty interest, source timestamps, and independent third-party corroboration.',
     },
     {
-      dimension: 'Verification Transparency',
-      conventional: 'Vague marketing badges ("Verified Tenant", "Gold Member") with hidden methodology.',
-      rentalmind: 'Strict Provenance Ladder: Every record stamped with Tier (A–D), source interest, and artifact hash.',
+      dimension: 'Informal Tenancy Capture',
+      crbApproach: 'Ignores cash-and-mobile split payments, verbal agreements, and informal caretaker receipts, leaving 85%+ unbanked.',
+      rentalMindApproach: 'Engineered for Nairobi reality: captures M-Pesa statements, USSD *384*44# offline caretaker handshakes, and paper carbon vouchers.',
     },
   ];
 
   return (
     <div className="space-y-10">
-      {/* Header Banner */}
-      <div className="bg-[#ECE5D3] p-6 sm:p-8 rounded-lg border border-[#D5CBB0] space-y-3">
-        <div className="text-xs uppercase tracking-wider text-[#7C5A2A] font-semibold font-mono">
-          System Constraints & Guarantees · Version 1.0
+      {/* Header */}
+      <div className="bg-[#ECE5D3] p-6 sm:p-8 rounded-lg border border-[#D5CBB0] space-y-4">
+        <div>
+          <span className="inline-block px-2.5 py-0.5 border border-[#7C5A2A] text-[#7C5A2A] font-mono text-xs font-semibold rounded mb-2">
+            RentalMind Constitutional Doctrine v1.0
+          </span>
+          <h2 className="font-serif text-2xl sm:text-4xl text-[#1C1B16] font-medium leading-tight">
+            Non-Negotiable Operating Principles
+          </h2>
+          <p className="text-sm sm:text-base text-[#55503F] max-w-3xl mt-2 leading-relaxed">
+            RentalMind AI rejects credit scoring black boxes, automated algorithmic reject recommendations, and hand-waving startup hype. Our architecture is governed by four immutable constitutional tenets.
+          </p>
         </div>
-        <h2 className="font-serif text-2xl sm:text-3xl text-[#1C1B16] font-medium">
-          The RentalMind Constitutional Doctrine
-        </h2>
-        <p className="text-sm text-[#55503F] max-w-3xl leading-relaxed">
-          These are not marketing aspirations or brand values. They are immutable system architectural constraints. Every feature shipped, every database record stored, and every user interface interaction must rigorously enforce these four commitments.
-        </p>
-      </div>
 
-      {/* The 4 Non-Negotiable Tenets */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {CONSTITUTIONAL_TENETS.map((tenet, idx) => {
-          const isSelected = selectedTenet === idx;
-          return (
+        {/* 4 Tenet Cards */}
+        <div className="pt-4 border-t border-[#D5CBB0] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          {CONSTITUTIONAL_TENETS.map((tenet, idx) => (
             <div
               key={tenet.number}
               onClick={() => setSelectedTenet(idx)}
-              className={`p-6 rounded-lg border transition-all cursor-pointer ${
-                isSelected
-                  ? 'border-[#7C5A2A] bg-[#FDFBF7] shadow-sm'
-                  : 'border-[#D5CBB0] bg-[#F6F2E8] hover:bg-[#FDFBF7]'
+              className={`p-4 rounded border cursor-pointer transition-all select-none ${
+                selectedTenet === idx
+                  ? 'bg-[#12201A] text-[#F3EEDF] border-[#12201A] shadow-md'
+                  : 'bg-[#FDFBF7] text-[#1C1B16] border-[#D5CBB0] hover:bg-[#F6F2E8]'
               }`}
             >
-              <div className="flex items-center gap-3 mb-2">
-                <span className="font-serif text-2xl font-normal text-[#7C5A2A]">
-                  {tenet.number}
-                </span>
-                <h3 className="font-serif text-lg font-semibold text-[#1C1B16]">
-                  {tenet.title}
-                </h3>
-              </div>
-              <div className="text-xs font-semibold text-[#7C5A2A] mb-2">
+              <span className={`font-mono text-xs font-bold block mb-1 ${selectedTenet === idx ? 'text-[#E0C080]' : 'text-[#7C5A2A]'}`}>
+                Rule {tenet.number}
+              </span>
+              <h4 className="font-serif text-base font-semibold mb-1">
+                {tenet.title}
+              </h4>
+              <p className={`text-[11px] leading-relaxed line-clamp-3 ${selectedTenet === idx ? 'text-[#C5CBC0]' : 'text-[#55503F]'}`}>
                 {tenet.principle}
-              </div>
-              <p className="text-xs text-[#55503F] leading-relaxed">
-                {tenet.description}
               </p>
             </div>
-          );
-        })}
+          ))}
+        </div>
       </div>
 
-      {/* Side-by-Side Comparative Matrix: CRB vs RentalMind */}
-      <div className="border border-[#D5CBB0] rounded-lg bg-[#FDFBF7] overflow-hidden">
-        <div className="p-5 bg-[#ECE5D3] border-b border-[#D5CBB0]">
-          <h3 className="font-serif text-lg font-semibold text-[#1C1B16]">
-            Architectural Contrast: Traditional Credit Bureaus vs. RentalMind Protocol
+      {/* Selected Tenet Deep Dive */}
+      <div className="p-6 bg-[#FDFBF7] border border-[#D5CBB0] rounded-lg space-y-3 shadow-xs">
+        <div className="flex items-center gap-2 text-xs font-mono text-[#7C5A2A]">
+          <span>CONSTITUTIONAL ARTICLE {CONSTITUTIONAL_TENETS[selectedTenet].number}</span>
+          <span>·</span>
+          <span>CORE STATUTORY MANDATE</span>
+        </div>
+        <h3 className="font-serif text-xl font-bold text-[#1C1B16]">
+          {CONSTITUTIONAL_TENETS[selectedTenet].title}
+        </h3>
+        <p className="text-sm font-medium text-[#7C5A2A] italic">
+          "{CONSTITUTIONAL_TENETS[selectedTenet].principle}"
+        </p>
+        <p className="text-xs sm:text-sm text-[#55503F] leading-relaxed max-w-3xl">
+          {CONSTITUTIONAL_TENETS[selectedTenet].description}
+        </p>
+      </div>
+
+      {/* The 4 Provenance Tiers (A through D) */}
+      <div className="p-6 bg-[#ECE5D3] border border-[#D5CBB0] rounded-lg space-y-4">
+        <div>
+          <h3 className="font-serif text-xl font-semibold text-[#1C1B16]">
+            The 4-Tier Provenance Ladder (Tiers A through D)
           </h3>
-          <p className="text-xs text-[#55503F] mt-0.5">
-            Why proprietary credit scoring fails informal African tenancies and how sovereign evidence replaces it:
+          <p className="text-xs text-[#55503F] mt-1">
+            Nothing is simply "verified". Every single rental record is explicitly classified by its evidentiary origin:
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+          {(['A', 'B', 'C', 'D'] as ProvenanceTier[]).map((tierKey) => {
+            const t = PROVENANCE_TIERS[tierKey];
+            return (
+              <div key={tierKey} className="p-4 bg-[#FDFBF7] border border-[#D5CBB0] rounded-md space-y-2 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between pb-2 border-b border-[#D5CBB0]">
+                    <span
+                      style={{ backgroundColor: t.badgeBg, color: t.badgeFg }}
+                      className="px-2 py-0.5 font-mono text-xs font-bold rounded"
+                    >
+                      Tier {t.tier}
+                    </span>
+                    <span className="font-mono text-[10px] text-[#55503F] font-semibold">{t.subtitle}</span>
+                  </div>
+                  <h4 className="font-serif text-sm font-bold text-[#1C1B16] mt-2">{t.title}</h4>
+                  <p className="text-[#55503F] text-[11px] leading-relaxed mt-1">{t.description}</p>
+                </div>
+                <div className="pt-2 border-t border-[#D5CBB0] text-[10px] font-mono text-[#7C5A2A]">
+                  <strong>Standard:</strong> {t.evidentiaryStandard}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Direct Contrast: Conventional Bureau vs RentalMind Protocol */}
+      <div className="p-6 bg-[#FDFBF7] border border-[#D5CBB0] rounded-lg space-y-4 shadow-xs">
+        <div>
+          <h3 className="font-serif text-xl font-semibold text-[#1C1B16]">
+            Architectural Contrast: Conventional Credit Bureaus vs. RentalMind Protocol
+          </h3>
+          <p className="text-xs text-[#55503F] mt-1">
+            Why opaque scoring fails informal rental markets and how source attribution solves it:
           </p>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="border-b border-[#D5CBB0] bg-[#F6F2E8] text-[#1C1B16]">
-                <th className="p-4 font-semibold w-1/4">Operational Dimension</th>
-                <th className="p-4 font-semibold w-3/8 text-[#8A3F35]">
-                  Conventional CRB / FinTech Scoring
-                </th>
-                <th className="p-4 font-semibold w-3/8 text-[#12201A]">
-                  RentalMind Sovereign Evidence Layer
-                </th>
+              <tr className="border-b border-[#D5CBB0] font-mono text-[10px] uppercase text-[#7C5A2A]">
+                <th className="py-2.5 w-1/5">Dimension</th>
+                <th className="py-2.5 w-2/5 text-[#55503F]">Conventional Credit Bureaus (CRBs)</th>
+                <th className="py-2.5 w-2/5 text-[#1C1B16] font-bold">RentalMind Evidence Protocol</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#D5CBB0]">
-              {comparisonRows.map((row, rIdx) => (
-                <tr key={rIdx} className="hover:bg-[#ECE5D3]/40 transition-colors">
-                  <td className="p-4 font-semibold text-[#1C1B16] align-top">
-                    {row.dimension}
-                  </td>
-                  <td className="p-4 text-[#55503F] align-top leading-relaxed">
-                    {row.conventional}
-                  </td>
-                  <td className="p-4 text-[#1C1B16] font-medium align-top leading-relaxed bg-[#ECE5D3]/20">
-                    {row.rentalmind}
+              {comparisonRows.map((row, i) => (
+                <tr key={i} className="hover:bg-[#F6F2E8]/60 transition-colors">
+                  <td className="py-3 font-semibold text-[#1C1B16] pr-4">{row.dimension}</td>
+                  <td className="py-3 text-[#55503F] pr-4 leading-relaxed">{row.crbApproach}</td>
+                  <td className="py-3 text-[#1C1B16] leading-relaxed bg-[#ECE5D3]/40 px-2 rounded">
+                    {row.rentalMindApproach}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-        </div>
-      </div>
-
-      {/* Archival Documentary Visual & Epistemic Humility Rulebook */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-        <div className="lg:col-span-5 rounded-md overflow-hidden border border-[#D5CBB0] bg-[#ECE5D3] shadow-md">
-          <img
-            src="/src/assets/images/provenance_ledger_paper_1791095904183.jpg"
-            alt="Archival paper housing records and physical rent vouchers"
-            className="w-full h-auto object-cover max-h-[300px]"
-            referrerPolicy="no-referrer"
-            onError={(e) => {
-              (e.target as HTMLElement).style.display = 'none';
-            }}
-          />
-          <div className="p-3 text-[11px] text-[#55503F] italic border-t border-[#D5CBB0] bg-[#FDFBF7]">
-            Fig 1: Physical carbon-copy rent vouchers and advocate stamps. Epistemic humility demands honoring paper evidence without fabricating digital infallibility.
-          </div>
-        </div>
-
-        <div className="lg:col-span-7 space-y-3 text-xs text-[#55503F]">
-          <h4 className="font-serif text-lg font-semibold text-[#1C1B16]">
-            The Doctrine of Epistemic Humility
-          </h4>
-          <p className="leading-relaxed">
-            In informal markets, systems fail when they attempt to turn noisy, human realities into crisp, artificial certainties. When an AI or automated system extracts an M-Pesa SMS where the phone number is registered under a family member’s name, or where a physical cash voucher has a smudge on the serial number, traditional software either crashes or silently assumes guilt.
-          </p>
-          <p className="leading-relaxed">
-            RentalMind AI adheres to epistemic humility: <strong className="text-[#1C1B16]">We record the exact degree of certainty established, neither more nor less.</strong> A tenant statement remains Tier A until an uninterested party or counterparty validates it. The system never guesses or fabricates scores.
-          </p>
-          <div className="p-3 bg-[#12201A] text-[#E0C080] rounded text-[11px] leading-relaxed">
-            "We do not decide who is trustworthy. We provide the transparent, attributable, immutable trail of how trust was earned."
-          </div>
-        </div>
-      </div>
-
-      {/* Leadership & Architectural Team */}
-      <div className="space-y-4 pt-4 border-t border-[#D5CBB0]">
-        <div>
-          <h3 className="font-serif text-xl font-semibold text-[#1C1B16]">
-            The Architects Behind the Trust Layer
-          </h3>
-          <p className="text-xs text-[#55503F]">
-            Combining systems engineering, property management, chartered finance, and Kenyan municipal governance:
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-          <div className="p-4 bg-[#FDFBF7] border border-[#D5CBB0] rounded space-y-2">
-            <div className="w-10 h-10 rounded-full bg-[#12201A] text-[#E0C080] font-serif font-bold grid place-items-center text-sm">
-              AM
-            </div>
-            <div className="font-semibold text-sm text-[#1C1B16]">Alex Munyua</div>
-            <div className="text-[11px] text-[#7C5A2A] font-semibold">Founder, Technical Lead & AI Architect</div>
-            <p className="text-[#55503F] text-[11px] leading-relaxed">
-              Leads product architecture, AI workflows, and transaction infrastructure. 7+ years turning research into working systems, from energy hubs to community microgrids. Published policy analyst at Tuko.
-            </p>
-          </div>
-
-          <div className="p-4 bg-[#FDFBF7] border border-[#D5CBB0] rounded space-y-2">
-            <div className="w-10 h-10 rounded-full bg-[#12201A] text-[#E0C080] font-serif font-bold grid place-items-center text-sm">
-              RN
-            </div>
-            <div className="font-semibold text-sm text-[#1C1B16]">Rebeccah Ndegwa</div>
-            <div className="text-[11px] text-[#7C5A2A] font-semibold">Strategic Consultant & Pilot Lead</div>
-            <p className="text-[#55503F] text-[11px] leading-relaxed">
-              Managing Director of Qwetucasa Real Estates in Nairobi. Manages landlord portfolios, lease negotiations, and property performance reporting. Directs Nairobi field pilot operations.
-            </p>
-          </div>
-
-          <div className="p-4 bg-[#FDFBF7] border border-[#D5CBB0] rounded space-y-2">
-            <div className="w-10 h-10 rounded-full bg-[#12201A] text-[#E0C080] font-serif font-bold grid place-items-center text-sm">
-              JK
-            </div>
-            <div className="font-semibold text-sm text-[#1C1B16]">James Kabue, MBA</div>
-            <div className="text-[11px] text-[#7C5A2A] font-semibold">Operations & Financial Strategy Lead</div>
-            <p className="text-[#55503F] text-[11px] leading-relaxed">
-              CPA(K) and Executive MBA in Strategic Management. Over a decade of fiscal stewardship across commercial enterprise and public constituency development funds.
-            </p>
-          </div>
-
-          <div className="p-4 bg-[#FDFBF7] border border-dashed border-[#B8863F] rounded space-y-2">
-            <div className="w-10 h-10 rounded-full border border-dashed border-[#7C5A2A] text-[#7C5A2A] font-serif font-bold grid place-items-center text-sm">
-              +
-            </div>
-            <div className="font-semibold text-sm text-[#1C1B16]">Joining Soon</div>
-            <div className="text-[11px] text-[#7C5A2A] font-semibold">Policy, Regulatory & Landlord Lead</div>
-            <p className="text-[#55503F] text-[11px] leading-relaxed">
-              Aligns RentalMind with municipal housing laws, Rent Restriction Tribunal guidelines, and formal landlord association compliance frameworks.
-            </p>
-          </div>
         </div>
       </div>
     </div>
